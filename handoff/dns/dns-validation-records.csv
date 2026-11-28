@@ -1,0 +1,5 @@
+Type,Name,Content,TTL,Stage
+TXT,_openai-site-verification.www.gretchenandrew.com,openai-site-verification=Ih7Z-fA8Kdq_dQ5tRZxdpWuOygRUK-rsogZ6T8TM7EE,Auto,Before cutover; preserve existing DNS
+TXT,_cf-custom-hostname.www.gretchenandrew.com,a8c4c18e-0af1-47cd-81ef-88b40c4d9df9,Auto,Before cutover; preserve existing DNS
+TXT,_openai-site-verification.gretchenandrew.com,openai-site-verification=-8ibsyBM5rAmC4Oneh2QrCFodjGo46a3i1iHO5_bi4A,Auto,Before cutover; preserve existing DNS
+TXT,_cf-custom-hostname.gretchenandrew.com,dae6abdf-0605-4003-bba0-6b1b0fcb42d9,Auto,Before cutover; preserve existing DNS

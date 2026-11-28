@@ -1,0 +1,4 @@
+Type,Name,Content,TTL,Proxy,Stage
+A,gretchenandrew.com,162.159.143.30,Auto,Proxied,Cutover only: replaces three Wix A records
+A,gretchenandrew.com,172.66.3.26,Auto,Proxied,Cutover only: replaces three Wix A records
+CNAME,www.gretchenandrew.com,custom-domains.chatgpt.site.,Auto,Proxied,Cutover only: replaces existing www web record

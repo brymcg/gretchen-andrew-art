@@ -1,0 +1,12 @@
+{
+  "list_name": "gretchen_andrew_migration",
+  "rows": 2436,
+  "legacy_rows": 1850,
+  "canonicalization_rows": 586,
+  "schemes": "Scheme-less source URLs cover HTTP and HTTPS; canonical HTTPS URLs have HTTP-only normalization entries.",
+  "matching": "Exact paths; no wildcard, subpath or other subdomain matching.",
+  "query_strings": "Preserved unless a target explicitly specifies a query string.",
+  "fragments": "Final URL anchors retained in destination URLs.",
+  "chains": [],
+  "activation": "Import list and enable the disabled rule only during the domain cutover. Cloudflare proxying is required. Review existing redirects first."
+}

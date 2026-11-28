@@ -1,0 +1,19 @@
+{
+  "name": "gretchen-andrew-art",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/validate-site.mjs && node --test scripts/edge.test.mjs",
+    "dev": "wrangler dev --env=\"\"",
+    "deploy:preview": "wrangler deploy --env=\"\"",
+    "deploy:production": "wrangler deploy --env production",
+    "check:live": "node scripts/check-live.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

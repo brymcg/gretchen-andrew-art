@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gretchen-andrew-art-preview",
+  "main": "edge/worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // public/_redirects is read by the Worker itself (edge/router.mjs).
+  "rules": [{"type": "Text", "globs": ["**/_redirects"], "fallthrough": true}],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "vars": {"SITE_ENV": "preview"},
+  "env": {
+    "production": {
+      "name": "gretchen-andrew-art-production",
+      "workers_dev": false,
+      "preview_urls": false,
+      "vars": {"SITE_ENV": "production"},
+      "routes": [
+        {"pattern": "gretchenandrew.com/*", "zone_name": "gretchenandrew.com"},
+        {"pattern": "www.gretchenandrew.com/*", "zone_name": "gretchenandrew.com"}
+      ]
+    }
+  }
+}

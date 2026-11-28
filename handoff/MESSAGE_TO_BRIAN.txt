@@ -1,0 +1,11 @@
+Hi Brian,
+
+Here is the complete package to replace my current Wix website at gretchenandrew.com. It includes the finished public site and media, source snapshot, GSC-reviewed redirects, exact DNS records, Cloudflare MCP setup, launch checks and rollback instructions.
+
+Please start with START_HERE_BRIAN.md, then docs/01_LAUNCH_RUNBOOK.md. The important catch is that the current preview host isn't executing the redirect file, so the prepared Cloudflare Bulk Redirect list needs to be installed and tested before the domain switch. The package includes 2,436 import rows covering the reviewed old paths and hostname/protocol variants.
+
+Please also set up the Cloudflare MCP connection for me. We will need to coordinate the public build/access step in my Sites account separately; Cloudflare access alone won't do that. Please preserve all email DNS and keep Wix available for rollback until the new site passes the checks.
+
+The saved GSC data runs through November 22. Please send me the live URL, deployment/version, completed checklist and test results when done, and flag anything still unresolved.
+
+G
