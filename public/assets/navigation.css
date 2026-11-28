@@ -1,0 +1,7 @@
+/* Desktop section names open the full dropdown; Menu+ belongs to mobile only. */
+.site-header .nav-button{font-family:var(--sans);color:inherit;cursor:pointer;line-height:1.5;border-radius:0}
+.site-header .nav-button:focus-visible,.site-menu summary:focus-visible{outline:2px solid currentColor;outline-offset:5px}
+.site-menu .mega-column.active{border-top-color:var(--burgundy)}
+.site-menu .mega-column.active h2{color:var(--burgundy)}
+@media(min-width:951px){.site-menu>summary{display:none}.site-menu{margin:0}.site-header .desktop-nav{display:flex}.site-header .nav-button{font-size:14px}}
+@media(max-width:950px){.site-header .desktop-nav{display:none}.site-menu>summary{display:flex}.site-header .studio-utility{margin-left:auto}}

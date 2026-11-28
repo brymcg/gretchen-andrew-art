@@ -1,0 +1,1 @@
+const studioFilm=document.querySelector('#studio-film');if(studioFilm){studioFilm.playbackRate=Number(studioFilm.dataset.rate)||1;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)studioFilm.play().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.hidden)studioFilm.pause()});}
