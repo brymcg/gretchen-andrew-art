@@ -1,0 +1,56 @@
+;;
+;; Domain:     gretchenandrew.com.
+;; Exported:   2026-11-29 15:09:21
+;;
+;; This file is intended for use for informational and archival
+;; purposes ONLY and MUST be edited before use on a production
+;; DNS server.  In particular, you must:
+;;   -- update the SOA record with the correct authoritative name server
+;;   -- update the SOA record with the contact e-mail address information
+;;   -- update the NS record(s) with the authoritative name servers for this domain.
+;;
+;; For further information, please consult the BIND documentation
+;; located on the following website:
+;;
+;; http://www.isc.org/
+;;
+;; And RFC 1035:
+;;
+;; http://www.ietf.org/rfc/rfc1035.txt
+;;
+;; Please note that we do NOT offer technical support for any use
+;; of this zone data, the BIND name server, or any other third-party
+;; DNS software.
+;;
+;; Use at your own risk.
+;; SOA Record
+gretchenandrew.com	3600	IN	SOA	kiki.ns.cloudflare.com. dns.cloudflare.com. 2054763156 10000 2400 604800 3600
+
+;; NS Records
+gretchenandrew.com.	86400	IN	NS	kiki.ns.cloudflare.com.
+gretchenandrew.com.	86400	IN	NS	patrick.ns.cloudflare.com.
+
+;; A Records
+gretchenandrew.com.	1	IN	A	185.230.63.186 ; cf_tags=cf-proxied:false
+gretchenandrew.com.	1	IN	A	185.230.63.171 ; cf_tags=cf-proxied:false
+gretchenandrew.com.	1	IN	A	185.230.63.107 ; cf_tags=cf-proxied:false
+
+;; CNAME Records
+calendar.gretchenandrew.com.	1	IN	CNAME	login.secureserver.net. ; cf_tags=cf-proxied:false
+imap.gretchenandrew.com.	1	IN	CNAME	imap.secureserver.net. ; cf_tags=cf-proxied:false
+kl2._domainkey.gretchenandrew.com.	1	IN	CNAME	kl2.domainkey.u161779.wl030.sendgrid.net. ; cf_tags=cf-proxied:false
+kl._domainkey.gretchenandrew.com.	1	IN	CNAME	kl.domainkey.u161779.wl030.sendgrid.net. ; cf_tags=cf-proxied:false
+mail.gretchenandrew.com.	1	IN	CNAME	pop.secureserver.net. ; cf_tags=cf-proxied:false
+m.gretchenandrew.com.	1	IN	CNAME	www43.wixdns.net. ; cf_tags=cf-proxied:false
+pop.gretchenandrew.com.	1	IN	CNAME	pop.secureserver.net. ; cf_tags=cf-proxied:false
+smtp.gretchenandrew.com.	1	IN	CNAME	smtp.secureserver.net. ; cf_tags=cf-proxied:false
+studio.gretchenandrew.com.	1	IN	CNAME	u161779.wl030.sendgrid.net. ; cf_tags=cf-proxied:false
+www.gretchenandrew.com.	1	IN	CNAME	cdn1.wixdns.net. ; cf_tags=cf-proxied:true
+
+;; MX Records
+gretchenandrew.com.	1	IN	MX	10 aspmx.l.google.com.
+
+;; TXT Records
+_dmarc.gretchenandrew.com.	1	IN	TXT	"v=DMARC1; p=none; adkim=r; aspf=r"
+gretchenandrew.com.	1	IN	TXT	"klaviyo-site-verification=X9HnEy"
+gretchenandrew.com.	1	IN	TXT	"google-site-verification=Ftau-4Co9PObOEn1ZI4aPMsVdiv3d_N0RNZxjZGVIF0"

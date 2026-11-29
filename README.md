@@ -2,7 +2,7 @@
 
 Gretchen Andrew's website: a finished static site served from Cloudflare, replacing Wix.
 
-**Status (2026-11-28): not live.** Nothing has been deployed and no DNS has changed. Wix still serves the domain.
+**Status: live since 2026-11-29, 15:20 UTC.** Both hostnames are served by the `gretchen-andrew-art` Worker. The Wix DNS records they replaced are saved in `handoff/dns/zone-backup-before-cutover-2026-11-29.txt`.
 
 | Folder | What it is |
 | --- | --- |

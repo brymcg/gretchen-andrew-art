@@ -6,6 +6,11 @@
   // The workers.dev address is the preview: the Worker keeps it out of search.
   "workers_dev": true,
   "preview_urls": false,
+  // Custom Domains: Cloudflare manages the DNS records and certificates.
+  "routes": [
+    {"pattern": "www.gretchenandrew.com", "custom_domain": true},
+    {"pattern": "gretchenandrew.com", "custom_domain": true}
+  ],
   // public/_redirects is read by the Worker itself (edge/router.mjs).
   "rules": [{"type": "Text", "globs": ["**/_redirects"], "fallthrough": true}],
   "assets": {
