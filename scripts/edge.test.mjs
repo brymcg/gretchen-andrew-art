@@ -74,3 +74,21 @@ test('redirects never chain or loop', () => {
     assert.ok(!rules.has(target), `${from} redirects to ${target}, which redirects again`);
   }
 });
+
+test('video and PDF requests for a byte range get exactly that range', async () => {
+  const file = readFileSync(PUBLIC + '/assets/hero-film.mp4');
+  const assets = { fetch: async () => new Response(new Blob([file]).stream(), { headers: { 'Content-Type': 'video/mp4' } }) };
+  const get = (range) => route(new Request('https://www.gretchenandrew.com/assets/hero-film.mp4', { headers: range ? { Range: range } : {} }), { ASSETS: assets });
+  const cases = [['bytes=0-1', 0, 1], ['bytes=1000-65999', 1000, 65999], ['bytes=5000000-', 5000000, file.length - 1], ['bytes=-500', file.length - 500, file.length - 1], ['bytes=100-999999999', 100, file.length - 1]];
+  for (const [range, start, end] of cases) {
+    const response = await get(range);
+    assert.equal(response.status, 206, range);
+    assert.equal(response.headers.get('Content-Range'), `bytes ${start}-${end}/${file.length}`);
+    assert.ok(Buffer.from(await response.arrayBuffer()).equals(file.subarray(start, end + 1)), range + ' bytes match');
+  }
+  assert.equal((await get(`bytes=${file.length}-`)).status, 416);
+  const whole = await get();
+  assert.equal(whole.status, 200);
+  assert.equal(whole.headers.get('Accept-Ranges'), 'bytes');
+  assert.equal((await whole.arrayBuffer()).byteLength, file.length);
+});

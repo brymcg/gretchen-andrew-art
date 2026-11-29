@@ -33,6 +33,27 @@ function withHeaders(response, request, extra) {
   });
 }
 
+// Cloudflare's asset store answers a Range request with the whole file and
+// no length. Browsers (Safari above all) need a real partial response to
+// play video, so read the file and return the requested bytes.
+async function partial(asset, rangeHeader) {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+  if (!asset.body || !match || (match[1] === '' && match[2] === '')) return asset;
+
+  const bytes = await asset.arrayBuffer();
+  const size = bytes.byteLength;
+  const start = match[1] === '' ? Math.max(0, size - Number(match[2])) : Number(match[1]);
+  const end = match[1] === '' || match[2] === '' ? size - 1 : Math.min(Number(match[2]), size - 1);
+  const headers = new Headers(asset.headers);
+  headers.delete('Content-Length');
+  if (start > end || start >= size) {
+    headers.set('Content-Range', `bytes */${size}`);
+    return new Response(null, { status: 416, headers });
+  }
+  headers.set('Content-Range', `bytes ${start}-${end}/${size}`);
+  return new Response(bytes.slice(start, end + 1), { status: 206, headers });
+}
+
 export function createRouter(redirectsText) {
   const rules = parseRedirects(redirectsText);
 
@@ -75,6 +96,11 @@ export function createRouter(redirectsText) {
     if (offCanonical) return moved(url.pathname);
 
     if (asset.status >= 400) extra['X-Robots-Tag'] = 'noindex, nofollow';
+    if (asset.status === 200) {
+      extra['Accept-Ranges'] = 'bytes';
+      const range = request.headers.get('Range');
+      if (range && request.method === 'GET') return withHeaders(await partial(asset, range), request, extra);
+    }
     return withHeaders(asset, request, extra);
   };
 }
