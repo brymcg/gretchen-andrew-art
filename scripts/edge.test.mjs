@@ -29,10 +29,10 @@ const ASSETS = {
 
 const route = createRouter(readFileSync(PUBLIC + '/_redirects', 'utf8'));
 
-async function run(checks, env) {
+async function run(checks) {
   const failures = [];
   for (const check of checks) {
-    const response = await route(new Request(check.url, { redirect: 'manual' }), { ...env, ASSETS });
+    const response = await route(new Request(check.url, { redirect: 'manual' }), { ASSETS });
     const location = response.headers.get('Location');
     const robots = response.headers.get('X-Robots-Tag') || '';
     let ok = check.status.includes(response.status);
@@ -48,17 +48,17 @@ async function run(checks, env) {
 test('production: every page, redirect and error in the launch spec', async () => {
   const checks = productionChecks();
   assert.ok(checks.length > 4000, 'launch spec loaded');
-  const failures = await run(checks, { SITE_ENV: 'production' });
+  const failures = await run(checks);
   assert.deepEqual(failures.slice(0, 10), [], `${failures.length} of ${checks.length} failed`);
 });
 
 test('preview: same pages and redirects on the preview host, hidden from search', async () => {
-  const failures = await run(previewChecks('https://preview.example.workers.dev'), { SITE_ENV: 'preview' });
+  const failures = await run(previewChecks('https://gretchen-andrew-art.example.workers.dev'));
   assert.deepEqual(failures.slice(0, 10), [], `${failures.length} failed`);
 });
 
 test('production robots.txt allows crawling and names the sitemap', async () => {
-  const response = await route(new Request('https://www.gretchenandrew.com/robots.txt'), { SITE_ENV: 'production', ASSETS: {
+  const response = await route(new Request('https://www.gretchenandrew.com/robots.txt'), { ASSETS: {
     fetch: async () => new Response(readFileSync(PUBLIC + '/robots.txt')),
   } });
   const body = await response.text();

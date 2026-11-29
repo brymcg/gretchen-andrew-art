@@ -17,7 +17,7 @@ Gretchen Andrew's website: a finished static site served from Cloudflare, replac
 1. Edit files under `public/` on a branch. A new page is a new folder with an `index.html`; add it to `public/sitemap.xml`.
 2. If a URL goes away, add a line to `public/_redirects` pointing it at its replacement.
 3. Run `npm run check`.
-4. Open a pull request and merge to `main`. Once the pipeline below is connected, Cloudflare deploys within a couple of minutes.
+4. Open a pull request and merge to `main`. Cloudflare deploys within a couple of minutes.
 
 To look at the site locally:
 
@@ -32,10 +32,10 @@ npm run dev
 ## What the Worker does
 
 - Sends every old Wix URL in `public/_redirects` to its new page with a single 301. A redirect wins even where a page exists at that path.
-- In production, sends `gretchenandrew.com` and plain-http requests to `https://www.gretchenandrew.com` in the same hop as any path redirect, so no old URL takes two redirects.
+- On the real domain, sends `gretchenandrew.com` and plain-http requests to `https://www.gretchenandrew.com` in the same hop as any path redirect, so no old URL takes two redirects.
 - Makes the no-trailing-slash form of a page (`/about`) a permanent redirect to `/about/`.
 - Keeps query strings (`?utm_source=...`) and destination anchors.
-- On the preview hostname, marks every response `noindex` and serves a robots.txt that blocks crawling. Production serves the site's own robots.txt.
+- On the preview hostname, marks every response `noindex` and serves a robots.txt that blocks crawling. The real domain serves the site's own robots.txt.
 - Returns a real 404 with `public/404.html` for anything else.
 
 This replaces the 2,436-row Cloudflare Bulk Redirect list in the handoff package. That list is not needed and should not be imported. Also not needed: the Sites custom-hostname TXT records and the `custom-domains.chatgpt.site` DNS targets in `handoff/dns/`.
@@ -51,38 +51,26 @@ This replaces the 2,436-row Cloudflare Bulk Redirect list in the handoff package
 
 ## Deploying
 
-Two Workers, both in the Cloudflare account that holds the `gretchenandrew.com` zone:
-
-| Worker | Command | Where |
-| --- | --- | --- |
-| `gretchen-andrew-art-preview` | `npm run deploy:preview` | A `workers.dev` address, hidden from search |
-| `gretchen-andrew-art-production` | `npm run deploy:production` | `gretchenandrew.com` and `www.gretchenandrew.com` |
-
-**The first production deploy is the cutover.** It attaches the two routes in `wrangler.jsonc`. Do not run it, or connect the auto-deploy below, until the steps in "Going live" are done.
-
-### Auto-deploy from `main` (Workers Builds)
-
-Cloudflare dashboard → Workers & Pages → `gretchen-andrew-art-production` → Settings → Build → connect this GitHub repository:
+One Worker, `gretchen-andrew-art`, in the Cloudflare account that holds the `gretchenandrew.com` zone. Cloudflare builds and deploys it from this repository on every push to `main` (Workers Builds):
 
 | Setting | Value |
 | --- | --- |
 | Production branch | `main` |
-| Build command | `npm run check` |
-| Deploy command | `npx wrangler deploy --env production` |
+| Build command | `npm run check` (a failing check stops the deploy) |
+| Deploy command | `npx wrangler deploy` |
 | Non-production branch builds | Off |
 
-Before cutover, the same hookup can be made on `gretchen-andrew-art-preview` with deploy command `npx wrangler deploy --env=""`, so merges update the preview only.
+The Worker decides how to behave from the hostname it is reached on:
 
-## Going live
+- `www.gretchenandrew.com` and `gretchenandrew.com`: the public site.
+- Its `workers.dev` address: a preview of the same build, hidden from search. Check it with `node scripts/check-live.mjs --preview https://<workers.dev address>`.
 
-1. **Preview.** `npm run deploy:preview`, then `node scripts/check-live.mjs --preview https://<preview address>`. Review on desktop and phone: homepage film, Facetune hub, About/CV, Press, exhibitions map, studio visit, PDF downloads, the signup form. Check video on an iPhone in particular.
-2. **Back up the zone.** Export the full DNS zone for `gretchenandrew.com` from Cloudflare and keep it. Note each web record's proxy state.
-3. **Clear the way.** In the zone, turn off "Always Use HTTPS" (SSL/TLS → Edge Certificates) and remove any Page Rule or Redirect Rule that touches the site. The Worker does this itself; a second layer adds a hop and fails the live check. Leave every MX and TXT record alone.
-4. **Proxy the web records.** Set the apex A records and the `www` record to proxied (orange cloud). They can keep pointing at Wix: once the routes are attached the Worker answers every request and Wix is never reached.
-5. **Deploy.** `npm run check && npm run deploy:production`.
-6. **Prove it.** `npm run check:live`. Every one of the 4,887 requests must pass. Then repeat the manual review on the real domain.
-7. Submit `https://www.gretchenandrew.com/sitemap.xml` in Google Search Console. Complete `handoff/docs/05_ACCEPTANCE_CHECKLIST.csv` and the receipt table in `handoff/docs/06_API_IMPORT_AND_RETURN_NOTES.md` for Gretchen.
+To roll back a bad deploy, pick the previous version under the Worker's Deployments tab, or revert the commit on `main`.
 
-**Rollback:** Workers & Pages → `gretchen-andrew-art-production` → Settings → Domains & Routes → delete the two routes, and set the web records back to their backed-up proxy state. Traffic returns to Wix at once. Keep the Wix plan until the new site has run cleanly for a while.
+## How the domain is attached
 
-Later, to drop Wix entirely: replace the two routes in `wrangler.jsonc` with Custom Domains, delete the Wix A and CNAME records, then cancel Wix.
+Both hostnames are Custom Domains on the Worker (`wrangler.jsonc`), so Cloudflare manages their DNS records and certificates. IA's edge Worker (`ia-edge-production`) keeps its route on `www.gretchenandrew.com/*` and runs in front; this Worker is its origin. Do not remove that route.
+
+"Always Use HTTPS" must stay off for the zone, and no Page Rule or Redirect Rule should touch the site: the Worker sends http and apex requests straight to their final address, and a second layer adds a hop that fails `npm run check:live`. Leave every MX and TXT record alone.
+
+**Rollback to Wix:** remove the two Custom Domains from the Worker, then restore the Wix web records: A `gretchenandrew.com` → 185.230.63.186, 185.230.63.171, 185.230.63.107 (DNS only) and CNAME `www` → `cdn1.wixdns.net` (proxied). Keep the Wix plan until the new site has run cleanly for a while.

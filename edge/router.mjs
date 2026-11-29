@@ -3,6 +3,7 @@
 
 export const CANONICAL_ORIGIN = 'https://www.gretchenandrew.com';
 const CANONICAL_HOST = new URL(CANONICAL_ORIGIN).host;
+const LIVE_HOSTS = new Set([CANONICAL_HOST, CANONICAL_HOST.replace(/^www\./, '')]);
 
 // Compare paths in one spelling, however the browser encoded them.
 function pathKey(path) {
@@ -37,8 +38,9 @@ export function createRouter(redirectsText) {
 
   return async function route(request, env) {
     const url = new URL(request.url);
-    const production = env.SITE_ENV === 'production';
-    // Previews stay on their own hostname and are kept out of search.
+    // The real domain gets the public rules. Any other hostname (workers.dev,
+    // localhost) is a preview: it stays on its own address, out of search.
+    const production = LIVE_HOSTS.has(url.host);
     const base = production ? CANONICAL_ORIGIN : url.origin;
     const extra = production ? {} : { 'X-Robots-Tag': 'noindex, nofollow' };
     const offCanonical = production && (url.protocol !== 'https:' || url.host !== CANONICAL_HOST);
