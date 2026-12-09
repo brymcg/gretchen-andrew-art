@@ -67,6 +67,8 @@ The Worker decides how to behave from the hostname it is reached on:
 
 To roll back a bad deploy, pick the previous version under the Worker's Deployments tab, or revert the commit on `main`.
 
+A build that fails does not appear under Deployments. Look under the Worker's Settings → Build → build history, or at the red check on the commit in GitHub. The live site keeps its previous version until a build succeeds.
+
 ## How the domain is attached
 
 Both hostnames are Custom Domains on the Worker (`wrangler.jsonc`), so Cloudflare manages their DNS records and certificates. IA's edge Worker (`ia-edge-production`) keeps its route on `www.gretchenandrew.com/*` and runs in front; this Worker is its origin. Do not remove that route.
