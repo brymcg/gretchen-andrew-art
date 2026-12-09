@@ -1,7 +1,9 @@
 // Checks public/ before a deploy: Cloudflare's limits, the sitemap, and that
 // every redirect lands on something that exists.
 import { existsSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { ROOT, sitemapPaths, localRedirects } from './expectations.mjs';
+import { talkVideos, pageFile, jsonLdBlocks, videoBlocks, embedsVideo, ISO_WITH_OFFSET } from './video-dates.mjs';
 
 const PUBLIC = ROOT + 'public';
 const MAX_FILE_BYTES = 25 * 1024 * 1024; // Workers static assets, per file
@@ -35,6 +37,20 @@ for (const rule of redirects) {
   if (/^https?:\/\//.test(rule.to)) continue;
   const target = new URL(rule.to, 'https://x').pathname;
   if (!servable(target)) problems.push(`redirect ${rule.from} points at ${target}, which does not exist`);
+}
+
+// Talk videos: every dated talk's page parses, has exactly one VideoObject for the
+// embedded video, and carries the uploadDate from data/talk-videos.json.
+for (const entry of talkVideos()) {
+  if (!ISO_WITH_OFFSET.test(entry.uploadDate)) problems.push(`${entry.path}: uploadDate in data is not ISO 8601 with offset`);
+  let html;
+  try { html = readFileSync(pageFile(entry.path), 'utf8'); } catch { problems.push(`${entry.path}: no page`); continue; }
+  let blocks;
+  try { jsonLdBlocks(html); blocks = videoBlocks(html); } catch (e) { problems.push(`${entry.path}: JSON-LD does not parse (${e.message})`); continue; }
+  if (blocks.length !== 1) { problems.push(`${entry.path}: ${blocks.length} VideoObjects, expected 1`); continue; }
+  const video = blocks[0].data;
+  if (!embedsVideo(html, entry) || !String(video.embedUrl).includes(`/embed/${entry.videoId}`)) problems.push(`${entry.path}: does not embed ${entry.videoId}`);
+  if (video.uploadDate !== entry.uploadDate) problems.push(`${entry.path}: uploadDate is ${video.uploadDate}, data says ${entry.uploadDate}; run node scripts/apply-video-dates.mjs`);
 }
 
 if (problems.length) {

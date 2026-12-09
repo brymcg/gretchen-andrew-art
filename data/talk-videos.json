@@ -1,0 +1,26 @@
+{
+  "_about": "Original publication timestamp of the exact video embedded on each /talks/ page, as given by the video host. Not the talk date, page date or today. scripts/apply-video-dates.mjs writes these into each page's VideoObject; npm run check fails if the HTML drifts. Add a talk only once its date is verified at the source.",
+  "talks": [
+    {
+      "path": "/talks/facetune-studio-process/",
+      "host": "youtube",
+      "videoId": "DqEg5O2rhUU",
+      "uploadDate": "2026-03-17T10:38:50-07:00",
+      "verifiedBy": "Owner-supplied verified match, 2026-12-09"
+    },
+    {
+      "path": "/talks/paris-photo/",
+      "host": "youtube",
+      "videoId": "yr7BQxXrbQI",
+      "uploadDate": "2024-11-10T06:46:09-08:00",
+      "verifiedBy": "Owner-supplied verified match, 2026-12-09"
+    },
+    {
+      "path": "/talks/zero-to-whitney/",
+      "host": "youtube",
+      "videoId": "6ral9ZOOr9k",
+      "uploadDate": "2025-10-05T13:28:15-07:00",
+      "verifiedBy": "Owner-supplied verified match, 2026-12-09"
+    }
+  ]
+}
